@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>General Chemistry Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;
+  --surface:#161b22;
+  --surface2:#1f2937;
+  --amber:#f59e0b;
+  --amber-light:#fcd34d;
+  --amber-dim:#78350f;
+  --teal:#14b8a6;
+  --teal-dim:#134e4a;
+  --red:#ef4444;
+  --green:#22c55e;
+  --text:#e5e7eb;
+  --text-dim:#9ca3af;
+  --border:rgba(245,158,11,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;padding-bottom:100px;}
+
+/* ANIMATED BG */
+.bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.hex-grid{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(245,158,11,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(245,158,11,.04) 1px,transparent 1px);
+  background-size:40px 40px;animation:gridDrift 20s linear infinite;}
+@keyframes gridDrift{from{background-position:0 0}to{background-position:40px 40px}}
+.glow1{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.12),transparent 70%);top:-200px;right:-200px;animation:pulse1 8s ease-in-out infinite alternate;}
+.glow2{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.1),transparent 70%);bottom:-100px;left:-100px;animation:pulse1 10s ease-in-out infinite alternate-reverse;}
+@keyframes pulse1{from{transform:scale(1)}to{transform:scale(1.15)}}
+.particles{position:absolute;inset:0;}
+.particle{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--amber);opacity:0;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(0)}20%{opacity:.6}80%{opacity:.3}100%{opacity:0;transform:translateY(-600px) scale(1.5)}}
+
+/* STICKY HEADER */
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;
+  background:rgba(13,17,23,.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:10px 16px;}
+.sticky-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pill{padding:4px 12px;border-radius:20px;font-size:.78em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.07);color:var(--text-dim);border:1px solid rgba(255,255,255,.12);}
+.pill-c{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.4);}
+.pill-w{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.4);}
+.pill-p{background:rgba(245,158,11,.15);color:var(--amber-light);border:1px solid rgba(245,158,11,.4);}
+.prog-wrap{flex:1;background:rgba(255,255,255,.08);border-radius:8px;height:5px;min-width:50px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--amber),var(--amber-light));height:100%;border-radius:8px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* START SCREEN */
+#startScreen{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:30px 16px;}
+.logo-wrap{text-align:center;margin-bottom:30px;margin-top:40px;}
+.atom-icon{font-size:5em;display:block;animation:spin3d 6s linear infinite;filter:drop-shadow(0 0 30px rgba(245,158,11,.6));}
+@keyframes spin3d{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(1)}}
+.start-card{background:rgba(22,27,34,.95);border:1px solid var(--border);border-radius:24px;padding:40px 36px;
+  box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(245,158,11,.1);}
+.start-card h1{font-family:'Amiri',serif;font-size:2.4em;font-weight:700;
+  background:linear-gradient(135deg,var(--amber),var(--amber-light),#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal);font-size:.95em;margin-bottom:4px;letter-spacing:.03em;}
+.by-line{text-align:center;color:var(--text-dim);font-size:.88em;margin-bottom:32px;}
+.by-line span{color:var(--amber-light);font-weight:700;}
+
+.section-label{color:var(--amber);font-size:.75em;font-weight:700;text-transform:uppercase;
+  letter-spacing:.12em;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+.filter-btn{padding:8px 16px;border-radius:12px;cursor:pointer;font-size:.85em;font-weight:500;
+  font-family:'Outfit',sans-serif;transition:all .25s;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:var(--text-dim);}
+.filter-btn:hover{border-color:var(--amber);color:var(--amber);background:rgba(245,158,11,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(245,158,11,.25),rgba(245,158,11,.1));
+  border-color:var(--amber);color:var(--amber-light);
+  box-shadow:0 0 20px rgba(245,158,11,.2),inset 0 1px 0 rgba(245,158,11,.2);}
+
+.start-info{color:var(--text-dim);font-size:.92em;text-align:center;margin-bottom:24px;}
+.start-info span{color:var(--amber-light);font-weight:700;font-size:1.1em;}
+
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,#d97706,var(--amber),var(--amber-light));
+  color:#0d1117;font-size:1.1em;font-weight:800;font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:all .25s;
+  box-shadow:0 8px 30px rgba(245,158,11,.4),0 0 0 1px rgba(245,158,11,.3);
+  letter-spacing:.02em;}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(245,158,11,.5),0 0 40px rgba(245,158,11,.2);}
+
+/* QUIZ WRAPPER */
+#quizWrapper{display:none;padding-top:80px;position:relative;z-index:1;}
+
+.sec-hdr{max-width:900px;margin:32px auto 6px;padding:0 16px;display:flex;align-items:center;gap:12px;}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(245,158,11,.4),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(245,158,11,.4),transparent);}
+.sec-hdr .lbl{color:var(--amber-light);font-size:.75em;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;white-space:nowrap;background:rgba(245,158,11,.12);
+  border:1px solid rgba(245,158,11,.3);padding:4px 14px;border-radius:20px;}
+
+/* QUESTION CARDS */
+.q-card{max-width:900px;margin:14px auto;padding:28px 32px;
+  background:rgba(22,27,34,.98);border-radius:20px;
+  border:1px solid rgba(255,255,255,.07);border-left:4px solid rgba(245,158,11,.2);
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+  transition:border-color .3s,box-shadow .3s;animation:cardIn .35s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.q-card:hover{box-shadow:0 8px 30px rgba(0,0,0,.5);}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.q-num{background:linear-gradient(135deg,#d97706,var(--amber));color:#0d1117;
+  min-width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:rgba(20,184,166,.15);color:var(--teal);padding:3px 12px;
+  border-radius:20px;font-size:.72em;font-weight:600;border:1px solid rgba(20,184,166,.3);}
+
+.q-text{font-size:1.05em;font-weight:500;color:var(--text);line-height:1.65;margin-bottom:18px;}
+
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{padding:13px 18px;border:1px solid rgba(255,255,255,.1);border-radius:12px;
+  cursor:pointer;font-size:.95em;text-align:right;
+  background:rgba(255,255,255,.03);color:var(--text);
+  transition:all .2s;font-family:'Outfit',sans-serif;
+  display:flex;align-items:center;gap:12px;direction:rtl;}
+.opt::before{content:attr(data-letter);min-width:30px;height:30px;border-radius:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;font-size:.82em;
+  font-weight:700;color:var(--text-dim);flex-shrink:0;transition:all .2s;}
+.opt:hover:not(:disabled){border-color:var(--amber);background:rgba(245,158,11,.07);
+  color:var(--amber-light);transform:translateX(-4px);}
+.opt:hover:not(:disabled)::before{background:var(--amber);border-color:var(--amber);color:#0d1117;}
+.opt.correct{border-color:var(--green);background:rgba(34,197,94,.1);color:#86efac;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:rgba(239,68,68,.1);color:#fca5a5;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;
+  line-height:1.65;display:none;direction:ltr;}
+.q-feedback.correct{background:rgba(34,197,94,.08);border-right:4px solid var(--green);
+  color:#86efac;border-radius:0 12px 12px 0;}
+.q-feedback.wrong{background:rgba(239,68,68,.08);border-right:4px solid var(--red);
+  color:#fca5a5;border-radius:0 12px 12px 0;}
+
+/* SUBMIT */
+.submit-wrap{max-width:900px;margin:32px auto;text-align:center;padding:0 16px;}
+.btn-submit{padding:16px 80px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,#d97706,var(--amber));color:#0d1117;
+  font-size:1.1em;font-weight:800;font-family:'Outfit',sans-serif;cursor:pointer;
+  transition:all .25s;box-shadow:0 8px 30px rgba(245,158,11,.35);}
+.btn-submit:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(245,158,11,.5);}
+.btn-submit:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+
+/* RESULTS */
+#resultsBox{max-width:900px;margin:28px auto;padding:44px 40px;
+  background:rgba(22,27,34,.98);border-radius:24px;text-align:center;
+  display:none;border:1px solid var(--border);box-shadow:0 40px 80px rgba(0,0,0,.5);}
+#resultsBox h2{font-family:'Amiri',serif;
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-size:2.2em;margin-bottom:8px;}
+
+.score-ring{width:170px;height:170px;margin:24px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:14;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:14;stroke-linecap:round;
+  transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;}
+.score-center .big{font-size:2.8em;font-weight:800;
+  background:linear-gradient(135deg,var(--amber),var(--amber-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.score-center .small{font-size:.82em;color:var(--text-dim);}
+.result-msg{font-size:1.05em;color:var(--text-dim);margin:10px 0 28px;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{border-radius:16px;padding:18px 12px;}
+.stat-card.c{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);}
+.stat-card.w{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);}
+.stat-card.p{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);}
+.stat-card .num{font-size:2.2em;font-weight:800;}
+.stat-card.c .num{color:var(--green);}.stat-card.w .num{color:var(--red);}.stat-card.p .num{color:var(--amber);}
+.stat-card .lbl{font-size:.8em;color:var(--text-dim);margin-top:4px;}
+
+.btn-re,.btn-home{width:100%;padding:14px;border:none;border-radius:14px;
+  font-size:1.05em;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;
+  margin-bottom:10px;transition:all .25s;}
+.btn-re{background:linear-gradient(135deg,#d97706,var(--amber));color:#0d1117;}
+.btn-home{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.1);}
+.btn-re:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,158,11,.4);}
+.btn-home:hover{background:rgba(255,255,255,.1);}
+
+.review-section{text-align:right;margin-top:28px;}
+.review-section h3{color:var(--amber-light);font-size:1.1em;margin-bottom:16px;}
+.rev-item{padding:16px 18px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.65;text-align:right;}
+.rev-item.wrong{background:rgba(239,68,68,.07);border-right:4px solid var(--red);}
+.rev-item .rt{font-weight:600;margin-bottom:6px;color:var(--text);}
+.rev-item .rexp{color:var(--text-dim);font-size:.9em;margin-top:6px;direction:ltr;text-align:left;}
+
+@media(max-width:640px){
+  .start-card{padding:28px 18px}.start-card h1{font-size:1.8em}
+  .q-card{padding:18px 14px;margin:10px 10px}
+  #resultsBox{padding:28px 18px}.stats-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="hex-grid"></div>
+  <div class="glow1"></div>
+  <div class="glow2"></div>
+  <div class="particles" id="parts"></div>
+</div>
+
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="logo-wrap"><span class="atom-icon">⚗️</span></div>
+  <div class="start-card">
+    <h1>General Chemistry Quiz</h1>
+    <p class="subtitle">Basic Chemistry | Biomolecules | Chemical Reactions</p>
+    <p class="by-line">Medical Laboratory Sciences &nbsp;|&nbsp; <span>بنك الأسئلة الكامل</span></p>
+
+    <p class="section-label">اختر الموضوع</p>
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="selCat('all',this)">📚 الكل</button>
+      <button class="filter-btn" onclick="selCat('s1',this)">🧱 Matter & States</button>
+      <button class="filter-btn" onclick="selCat('s2',this)">🔬 Atoms & Bonding</button>
+      <button class="filter-btn" onclick="selCat('s3',this)">⚡ Chemical Reactions</button>
+      <button class="filter-btn" onclick="selCat('s4',this)">🍬 Carbohydrates</button>
+      <button class="filter-btn" onclick="selCat('s5',this)">🧬 Amino Acids & Proteins</button>
+    </div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" disabled>عرض النتيجة 🎯</button>
+  </div>
+  <div id="resultsBox">
+    <h2>🎉 انتهى الاختبار!</h2>
+    <div class="score-ring">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#d97706"/>
+          <stop offset="100%" stop-color="#fcd34d"/>
+        </linearGradient></defs>
+        <circle class="ring-bg" cx="85" cy="85" r="72"/>
+        <circle class="ring-fg" id="ringFg" cx="85" cy="85" r="72" stroke-dasharray="452" stroke-dashoffset="452"/>
+      </svg>
+      <div class="score-center"><span class="big" id="rScore">0</span><span class="small">من <span id="rTotal">0</span></span></div>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="num" id="rC">0</div><div class="lbl">✅ صح</div></div>
+      <div class="stat-card w"><div class="num" id="rW">0</div><div class="lbl">❌ غلط</div></div>
+      <div class="stat-card p"><div class="num" id="rP">0%</div><div class="lbl">📊 النسبة</div></div>
+    </div>
+    <button class="btn-re" onclick="startQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+    <div class="review-section" id="reviewDiv"></div>
+  </div>
+</div>
+
+<script>
+const L=['A','B','C','D'];
+const CATS={s1:'🧱 Matter & States',s2:'🔬 Atoms & Bonding',s3:'⚡ Chemical Reactions',s4:'🍬 Carbohydrates',s5:'🧬 Amino Acids & Proteins'};
+const ORDER=['s1','s2','s3','s4','s5'];
+
+const ALL=[
+// ===================== SECTION 1: Matter & States =====================
+{n:1,cat:'s1',q:"Matter is anything that has ______ and occupies space.",opts:["Color","Mass","Shape","Volume"],c:1,exp:"Matter = anything with mass that occupies space."},
+{n:2,cat:'s1',q:"Which state of matter has a fixed shape AND fixed volume?",opts:["Liquid","Gas","Solid","Plasma"],c:2,exp:"Solid = fixed shape + fixed volume."},
+{n:3,cat:'s1',q:"Which state of matter has fixed volume but NO fixed shape?",opts:["Solid","Gas","Plasma","Liquid"],c:3,exp:"Liquid = fixed volume, no fixed shape."},
+{n:4,cat:'s1',q:"Which state of matter has neither fixed shape nor fixed volume?",opts:["Solid","Liquid","Gas","Plasma"],c:2,exp:"Gas = no fixed shape, no fixed volume."},
+{n:5,cat:'s1',q:"Which of the following is a PHYSICAL property?",opts:["Flammability","Reactivity with acid","Color","Ability to rust"],c:2,exp:"Color is a physical property. Flammability and reactivity are chemical properties."},
+{n:6,cat:'s1',q:"Which of the following is a CHEMICAL property?",opts:["Color","Density","Flammability","Melting point"],c:2,exp:"Flammability = chemical property (describes how a substance reacts/changes chemically)."},
+{n:7,cat:'s1',q:"A pure substance has the same chemical and physical properties ______.",opts:["Only in solid form","Only when heated","Throughout / everywhere","Only when mixed"],c:2,exp:"Pure substances have uniform properties throughout."},
+{n:8,cat:'s1',q:"Which of the following is a pure substance?",opts:["Salt water","Sand and water","Air","Water (H₂O)"],c:3,exp:"Water (H₂O) is a pure substance — always same composition."},
+{n:9,cat:'s1',q:"A mixture is a physical combination of two or more substances. Can it be separated?",opts:["No, never","Yes, by chemical methods","Yes, by physical methods","Only by heating"],c:2,exp:"Mixtures can be separated by physical methods (filtering, distillation, etc.)."},
+{n:10,cat:'s1',q:"Which mixture has the SAME composition throughout?",opts:["Heterogeneous mixture","Suspension","Homogeneous mixture","Colloid"],c:2,exp:"Homogeneous mixture (solution) = same composition everywhere. Example: salt water."},
+{n:11,cat:'s1',q:"Which of the following is a HETEROGENEOUS mixture?",opts:["Salt water","Air","Sugar solution","Sand and water"],c:3,exp:"Sand and water = heterogeneous (different composition in different parts)."},
+{n:12,cat:'s1',q:"Another name for a homogeneous mixture is:",opts:["Compound","Element","Solution","Suspension"],c:2,exp:"Homogeneous mixture = Solution."},
+{n:13,cat:'s1',q:"What is a pure substance composed of only ONE type of atom called?",opts:["Compound","Mixture","Element","Solution"],c:2,exp:"Element = composed of only one type of atom. Examples: O, Fe, Au."},
+{n:14,cat:'s1',q:"Can elements be broken down into simpler substances?",opts:["Yes, by heating","Yes, by chemical reactions","No","Yes, by filtering"],c:2,exp:"Elements CANNOT be broken into simpler substances."},
+{n:15,cat:'s1',q:"A compound is formed when two or more different elements are:",opts:["Physically mixed","Chemically bonded","Separated","Dissolved"],c:1,exp:"Compound = two or more elements CHEMICALLY bonded together."},
+{n:16,cat:'s1',q:"Can compounds be broken down into simpler substances?",opts:["No, never","Yes, by physical methods","Yes, by chemical reactions","Only by cooling"],c:2,exp:"Compounds CAN be broken down by chemical reactions."},
+{n:17,cat:'s1',q:"Water (H₂O) is classified as a:",opts:["Mixture","Element","Solution","Compound"],c:3,exp:"Water is a compound — two different elements (H and O) chemically bonded."},
+{n:18,cat:'s1',q:"The two types of pure substances are:",opts:["Mixtures and solutions","Elements and compounds","Acids and bases","Solids and liquids"],c:1,exp:"Pure substances = Elements + Compounds."},
+
+// ===================== SECTION 2: Atoms & Bonding =====================
+{n:19,cat:'s2',q:"The basic unit of an element that can enter chemical reactions is:",opts:["Molecule","Compound","Atom","Ion"],c:2,exp:"Atom = basic unit of an element."},
+{n:20,cat:'s2',q:"Which subatomic particle has a NEGATIVE charge?",opts:["Proton","Neutron","Electron","Nucleus"],c:2,exp:"Electron = negative charge (−1)."},
+{n:21,cat:'s2',q:"Which subatomic particle has a POSITIVE charge?",opts:["Electron","Neutron","Orbital","Proton"],c:3,exp:"Proton = positive charge (+1)."},
+{n:22,cat:'s2',q:"Which particles are located in the NUCLEUS?",opts:["Electrons only","Protons and neutrons","Electrons and protons","Neutrons and electrons"],c:1,exp:"Nucleus contains protons and neutrons."},
+{n:23,cat:'s2',q:"The ATOMIC NUMBER (Z) represents the number of:",opts:["Neutrons","Electrons in orbit","Protons","Orbitals"],c:2,exp:"Atomic number (Z) = number of protons → determines element identity."},
+{n:24,cat:'s2',q:"The MASS NUMBER (A) equals:",opts:["Protons + electrons","Protons + neutrons","Neutrons + electrons","Protons only"],c:1,exp:"Mass number (A) = protons + neutrons."},
+{n:25,cat:'s2',q:"Isotopes are atoms with the SAME number of protons but DIFFERENT number of:",opts:["Electrons","Protons","Neutrons","Orbitals"],c:2,exp:"Isotopes = same protons (same element), different neutrons → different mass numbers."},
+{n:26,cat:'s2',q:"Which carbon isotope is RADIOACTIVE?",opts:["C-12","C-13","C-14","C-16"],c:2,exp:"C-14 is radioactive and used in dating and C-14 urea breath test."},
+{n:27,cat:'s2',q:"Electrons are found in regions around the nucleus called:",opts:["Nuclei","Ions","Orbitals","Bonds"],c:2,exp:"Electrons move in orbitals around the nucleus."},
+{n:28,cat:'s2',q:"Electrons in the OUTER SHELL are called:",opts:["Core electrons","Inner electrons","Valence electrons","Atomic electrons"],c:2,exp:"Valence electrons = outer shell electrons → control reactivity."},
+{n:29,cat:'s2',q:"Which color does Na⁺ (sodium) produce in a flame test?",opts:["Crimson red","Lilac","Green","Yellow"],c:3,exp:"Na⁺ → Yellow flame. Li⁺ → Crimson red, K⁺ → Lilac, Ba²⁺ → Green."},
+{n:30,cat:'s2',q:"Which color does Li⁺ (lithium) produce in a flame test?",opts:["Yellow","Crimson red","Green","Blue-green"],c:1,exp:"Li⁺ → Crimson red flame."},
+{n:31,cat:'s2',q:"Which color does K⁺ (potassium) produce in a flame test?",opts:["Yellow","Orange-red","Lilac","Blue-green"],c:2,exp:"K⁺ → Lilac flame."},
+{n:32,cat:'s2',q:"Atoms form chemical bonds mainly to:",opts:["Increase mass","Become unstable","Achieve lower energy and stability","Gain neutrons"],c:2,exp:"Atoms bond to achieve lower energy state and become more stable."},
+{n:33,cat:'s2',q:"According to the OCTET RULE, atoms tend to have ______ electrons in their outer shell.",opts:["2","4","8","10"],c:2,exp:"Octet rule: atoms want 8 electrons in outer shell. Noble gases already have 8 → unreactive."},
+{n:34,cat:'s2',q:"Which atoms follow the DUET RULE (stable with 2 electrons)?",opts:["Sodium","Chlorine","Hydrogen","Calcium"],c:2,exp:"Hydrogen and Helium follow the duet rule (stable with 2 electrons, first energy level)."},
+{n:35,cat:'s2',q:"Ionic bonds occur between:",opts:["Two metals","Two non-metals","Metal and non-metal","Noble gases"],c:2,exp:"Ionic bond = between metal (loses electrons → cation) and non-metal (gains electrons → anion)."},
+{n:36,cat:'s2',q:"In ionic bonding, metals usually:",opts:["Gain electrons","Lose electrons","Share electrons","Gain neutrons"],c:1,exp:"Metals LOSE electrons → form cations (positive ions). Example: Na → Na⁺."},
+{n:37,cat:'s2',q:"A covalent bond is formed by:",opts:["Transfer of electrons","Loss of neutrons","Sharing electrons","Nuclear attraction"],c:2,exp:"Covalent bond = sharing electrons between non-metals."},
+{n:38,cat:'s2',q:"Which covalent bond is the STRONGEST?",opts:["Single bond","Double bond","Triple bond","Ionic bond"],c:2,exp:"Triple bond = strongest, shortest (6 electrons shared). Example: N≡N."},
+{n:39,cat:'s2',q:"Water (H₂O) is an example of:",opts:["Nonpolar covalent molecule","Polar covalent molecule","Ionic compound","Metallic compound"],c:1,exp:"H₂O = polar covalent because oxygen attracts electrons more strongly → unequal sharing."},
+{n:40,cat:'s2',q:"Metallic bonding involves:",opts:["Electron transfer","Shared pairs of electrons","Positive metal ions + sea of free electrons","Ionic attraction"],c:2,exp:"Metallic bond = positive metal ions surrounded by a 'sea' of freely moving electrons."},
+{n:41,cat:'s2',q:"Metals conduct electricity because:",opts:["They contain ions","They contain free moving electrons","They have neutrons","They have strong nuclei"],c:1,exp:"Free electrons in metallic bonds move freely → conduct electricity and heat."},
+
+// ===================== SECTION 3: Chemical Reactions & Equations =====================
+{n:42,cat:'s3',q:"A chemical reaction involves:",opts:["Substances remaining the same","Breaking and forming chemical bonds","Only breaking bonds","Only forming bonds"],c:1,exp:"Chemical reactions: old bonds break, new bonds form → new substances produced."},
+{n:43,cat:'s3',q:"The Law of Conservation of Mass states that atoms are:",opts:["Created during reactions","Destroyed during reactions","Neither created nor destroyed","Changed into energy"],c:2,exp:"Law of Conservation of Mass: atoms are neither created nor destroyed, only rearranged."},
+{n:44,cat:'s3',q:"An EXOTHERMIC reaction is a reaction that:",opts:["Absorbs heat","Releases energy","Stops the reaction","Produces gas only"],c:1,exp:"Exothermic = releases energy (heat). Example: combustion."},
+{n:45,cat:'s3',q:"An ENDOTHERMIC reaction:",opts:["Releases energy","Absorbs energy","Produces light only","Needs no energy"],c:1,exp:"Endothermic = absorbs energy from surroundings. Example: photosynthesis."},
+{n:46,cat:'s3',q:"Reaction rate means:",opts:["Amount of product","Speed of the reaction","Temperature of reaction","Size of molecules"],c:1,exp:"Reaction rate = how fast a reaction occurs (speed of reaction)."},
+{n:47,cat:'s3',q:"Which reaction is usually VERY FAST?",opts:["Rusting iron","Digestion","Explosion","Corrosion"],c:2,exp:"Explosion = very fast reaction. Rusting = very slow reaction."},
+{n:48,cat:'s3',q:"Increasing temperature usually:",opts:["Slows the reaction","Stops the reaction","Speeds up the reaction","Has no effect"],c:2,exp:"Higher temperature → molecules move faster → more collisions → faster reaction."},
+{n:49,cat:'s3',q:"Biological reactions in the human body occur at approximately:",opts:["0°C","25°C","37°C","100°C"],c:2,exp:"Human body temperature = 37°C. Enzymes work optimally at this temperature."},
+{n:50,cat:'s3',q:"Catalysts in the human body are usually:",opts:["Hormones","Enzymes","Vitamins","Minerals"],c:1,exp:"Enzymes = biological catalysts. They speed up reactions without being consumed."},
+{n:51,cat:'s3',q:"Smaller particles increase reaction rate because:",opts:["They increase surface area","They reduce molecules","They reduce temperature","They stop the reaction"],c:0,exp:"Smaller particles → larger surface area → more contact → faster reaction."},
+{n:52,cat:'s3',q:"In a SYNTHESIS reaction:",opts:["One compound breaks","Two or more substances combine","One element replaces another","Ions exchange places"],c:1,exp:"Synthesis: A + B → AB. Two or more substances combine to form one product."},
+{n:53,cat:'s3',q:"The reaction 2H₂O₂ → 2H₂O + O₂ is an example of:",opts:["Synthesis","Combustion","Decomposition","Replacement"],c:2,exp:"Decomposition: one compound breaks into simpler substances. AB → A + B."},
+{n:54,cat:'s3',q:"The reaction Zn + 2HCl → ZnCl₂ + H₂ is an example of:",opts:["Combustion","Double replacement","Single replacement","Synthesis"],c:2,exp:"Single replacement: one element replaces another. A + BC → AC + B."},
+{n:55,cat:'s3',q:"The reaction AgNO₃ + NaCl → AgCl↓ + NaNO₃ is an example of:",opts:["Synthesis","Decomposition","Double replacement","Combustion"],c:2,exp:"Double replacement: two compounds exchange ions. AB + CD → AD + CB."},
+{n:56,cat:'s3',q:"Combustion reactions involve:",opts:["Oxygen and fuel","Two metals","Water formation","Ion exchange"],c:0,exp:"Combustion = fuel + oxygen → releases energy (heat and light)."},
+{n:57,cat:'s3',q:"In a chemical equation, the arrow (→) means:",opts:["Reacts with","Produces","Equal to","Combines"],c:1,exp:"→ = 'produces' or 'yields'. Reactants → Products."},
+{n:58,cat:'s3',q:"The symbol (aq) in a chemical equation means:",opts:["Gas","Solid","Liquid","Dissolved in water (aqueous)"],c:3,exp:"(aq) = aqueous = dissolved in water."},
+{n:59,cat:'s3',q:"The symbol (⇌) in a chemical equation indicates:",opts:["Gas formation","Irreversible reaction","Reversible reaction","Combustion"],c:2,exp:"⇌ = reversible reaction (can go both forward and backward)."},
+{n:60,cat:'s3',q:"The symbol (Δ) in a chemical equation means:",opts:["Gas released","A precipitate forms","Heat is applied","Catalyst present"],c:2,exp:"Δ = heat is applied to the reaction."},
+{n:61,cat:'s3',q:"A precipitate is indicated by the symbol:",opts:["(g)","↓","↑","(aq)"],c:1,exp:"↓ = precipitate (solid formed from solution). ↑ = gas released."},
+{n:62,cat:'s3',q:"What are you NOT allowed to change when balancing equations?",opts:["Coefficients","Subscripts","Reactants order","State symbols"],c:1,exp:"Never change subscripts when balancing — only add/change coefficients."},
+{n:63,cat:'s3',q:"The role of MnO₂ in: 2H₂O₂ → 2H₂O + O₂ (MnO₂) is:",opts:["Reactant","Product","Catalyst","Solvent"],c:2,exp:"MnO₂ is a catalyst — speeds up reaction without being consumed."},
+
+// ===================== SECTION 4: Carbohydrates =====================
+{n:64,cat:'s4',q:"Carbohydrates are composed of:",opts:["Carbon, nitrogen, oxygen","Carbon, hydrogen, oxygen","Hydrogen, nitrogen, sulfur","Oxygen, phosphorus, carbon"],c:1,exp:"Carbohydrates = C, H, O. General formula: (CH₂O)n. Ratio H:O = 2:1."},
+{n:65,cat:'s4',q:"The general formula of carbohydrates is:",opts:["MNO₂","(CH₂O)n","CO₂","H₂O"],c:1,exp:"General formula of carbohydrates = (CH₂O)n."},
+{n:66,cat:'s4',q:"A carbonyl group at the END of the chain is called:",opts:["Ketone","Aldehyde","Alcohol","Ester"],c:1,exp:"Aldehyde group = –CHO at the end of the chain. Ketone = in the middle."},
+{n:67,cat:'s4',q:"The sweetest natural sugar is:",opts:["Glucose","Galactose","Fructose","Ribose"],c:2,exp:"Fructose = sweetest natural sugar. It contains a ketone group."},
+{n:68,cat:'s4',q:"Glucose ring structure is:",opts:["5-membered","6-membered","7-membered","Linear only"],c:1,exp:"Glucose = 6-membered ring (pyranose). Fructose = 5-membered ring (furanose)."},
+{n:69,cat:'s4',q:"Pentoses contain:",opts:["3 carbons","5 carbons","6 carbons","10 carbons"],c:1,exp:"Pentose = 5 carbons. Hexose = 6 carbons. Triose = 3 carbons. Example of pentose: Ribose (in RNA)."},
+{n:70,cat:'s4',q:"Disaccharides are formed by:",opts:["Hydrolysis","Oxidation","Condensation (dehydration) reaction","Reduction"],c:2,exp:"Disaccharides form by condensation: two monosaccharides join, releasing one H₂O molecule."},
+{n:71,cat:'s4',q:"The bond between two monosaccharides is called:",opts:["Peptide bond","Hydrogen bond","Glycosidic bond","Ionic bond"],c:2,exp:"Glycosidic bond = covalent bond linking two monosaccharides in disaccharides/polysaccharides."},
+{n:72,cat:'s4',q:"Sucrose is composed of:",opts:["Glucose + Glucose","Glucose + Galactose","Glucose + Fructose","Fructose + Galactose"],c:2,exp:"Sucrose = Glucose + Fructose. Found in table sugar, sugar cane, fruits. Bond: α1→2."},
+{n:73,cat:'s4',q:"Lactose is composed of:",opts:["Glucose + Fructose","Glucose + Glucose","Glucose + Galactose","Galactose + Fructose"],c:2,exp:"Lactose = Glucose + Galactose. Found in milk. Bond: β1→4. Important for infant nutrition."},
+{n:74,cat:'s4',q:"Maltose is composed of:",opts:["Glucose + Fructose","Glucose + Glucose","Fructose + Galactose","Galactose + Galactose"],c:1,exp:"Maltose = Glucose + Glucose. Formed during starch digestion. Bond: α1→4."},
+{n:75,cat:'s4',q:"Which disaccharide is known as 'table sugar'?",opts:["Lactose","Maltose","Sucrose","Ribose"],c:2,exp:"Sucrose = table sugar (Glucose + Fructose)."},
+{n:76,cat:'s4',q:"Which disaccharide is found in milk?",opts:["Sucrose","Maltose","Glucose","Lactose"],c:3,exp:"Lactose = milk sugar (Glucose + Galactose)."},
+{n:77,cat:'s4',q:"Maltose is mainly formed during:",opts:["Protein synthesis","Lipid metabolism","Starch digestion","DNA replication"],c:2,exp:"Maltose is produced when starch is digested (broken down) by enzymes."},
+{n:78,cat:'s4',q:"Polysaccharides are composed of:",opts:["1–2 monosaccharides","3–10 monosaccharides","More than 10 monosaccharides","No monosaccharides"],c:2,exp:"Polysaccharides = >10 monosaccharide units. Formula: (C₆H₁₀O₅)n."},
+{n:79,cat:'s4',q:"Polysaccharides are usually:",opts:["Sweet and soluble","Gaseous","Insoluble and not sweet","Always liquid"],c:2,exp:"Polysaccharides are large, insoluble, and not sweet in taste."},
+{n:80,cat:'s4',q:"Starch is found mainly in:",opts:["Animals","Plants","Bacteria","Milk"],c:1,exp:"Starch = energy storage in plants. Glycogen = energy storage in animals (liver & muscles)."},
+{n:81,cat:'s4',q:"Humans CANNOT digest cellulose because:",opts:["It is soluble","It has α bonds","It has β bonds","It is a protein"],c:2,exp:"Cellulose has β1→4 bonds which human enzymes cannot break. Starch has α bonds (digestible)."},
+{n:82,cat:'s4',q:"Which polysaccharide provides STRUCTURAL support in plant cell walls?",opts:["Starch","Glycogen","Cellulose","Maltose"],c:2,exp:"Cellulose = structural polysaccharide in plant cell walls. Indigestible in humans."},
+{n:83,cat:'s4',q:"Glycogen is mainly stored in:",opts:["Plants","Liver and muscles","Fruits","Milk"],c:1,exp:"Glycogen = animal/human energy storage. Found in liver and skeletal muscles."},
+{n:84,cat:'s4',q:"Oligosaccharides contain:",opts:["1 sugar unit","2 sugar units","3–10 sugar units","More than 10 units"],c:2,exp:"Oligosaccharides = 3–10 monosaccharide units. They play roles in cell recognition."},
+{n:85,cat:'s4',q:"Glycoproteins are:",opts:["Lipids attached to carbohydrates","Proteins attached to carbohydrates","Sugars attached to DNA","Enzymes only"],c:1,exp:"Glycoproteins = proteins + carbohydrates. Important in cell communication and immunity."},
+
+// ===================== SECTION 5: Amino Acids & Proteins =====================
+{n:86,cat:'s5',q:"Amino acids are the building blocks of:",opts:["Carbohydrates","Lipids","Proteins","Nucleic acids"],c:2,exp:"Amino acids = monomers/building blocks of proteins. There are 20 common amino acids."},
+{n:87,cat:'s5',q:"The central carbon in amino acids is called:",opts:["β-carbon","γ-carbon","δ-carbon","α-carbon"],c:3,exp:"α-carbon (alpha carbon) = central carbon in amino acids. It connects all four groups."},
+{n:88,cat:'s5',q:"The group that determines the TYPE of amino acid is:",opts:["Amino group","Carboxyl group","R group (side chain)","Hydrogen atom"],c:2,exp:"R group (side chain) = determines identity and properties of each amino acid."},
+{n:89,cat:'s5',q:"The amino group in amino acids is:",opts:["–COOH","–OH","–NH₂","–CHO"],c:2,exp:"Amino group = –NH₂. Carboxyl group = –COOH."},
+{n:90,cat:'s5',q:"Basic amino acids have a ______ charge in solution.",opts:["Negative","Neutral","Positive","Variable"],c:2,exp:"Basic amino acids (Lysine, Arginine, Histidine) = positively charged (+) in solution."},
+{n:91,cat:'s5',q:"Which of the following is a BASIC amino acid?",opts:["Aspartate","Glutamate","Glycine","Lysine"],c:3,exp:"Basic amino acids: Lysine, Arginine, Histidine. They accept H⁺ (positive charge in solution)."},
+{n:92,cat:'s5',q:"Which of the following is an ACIDIC amino acid?",opts:["Arginine","Histidine","Lysine","Aspartate"],c:3,exp:"Acidic amino acids: Aspartate and Glutamate. They release H⁺ (negative charge in solution)."},
+{n:93,cat:'s5',q:"Nonpolar amino acids are also called:",opts:["Hydrophilic","Acidic","Hydrophobic","Basic"],c:2,exp:"Nonpolar = hydrophobic (water-repelling). Usually found INSIDE protein structures."},
+{n:94,cat:'s5',q:"Polar amino acids are usually found:",opts:["Inside proteins","In lipid membranes","On the protein surface","In DNA"],c:2,exp:"Polar (hydrophilic) amino acids = found on protein surface because they interact with water."},
+{n:95,cat:'s5',q:"Essential amino acids are:",opts:["Synthesized in the body","Not needed in diet","Must be obtained from diet","Found only in plants"],c:2,exp:"Essential AAs (9 total) CANNOT be synthesized by the body → must come from food."},
+{n:96,cat:'s5',q:"How many ESSENTIAL amino acids are there in humans?",opts:["5","9","11","20"],c:1,exp:"9 essential + 11 non-essential = 20 total amino acids. Examples of essential: Leucine, Lysine."},
+{n:97,cat:'s5',q:"Amino acids are linked together by:",opts:["Glycosidic bonds","Ionic bonds","Peptide bonds","Hydrogen bonds"],c:2,exp:"Peptide bond = covalent bond between –COOH of one AA and –NH₂ of another, releasing H₂O."},
+{n:98,cat:'s5',q:"Formation of a peptide bond releases:",opts:["CO₂","H₂","O₂","H₂O"],c:3,exp:"Peptide bond formation = condensation reaction → releases one molecule of water."},
+{n:99,cat:'s5',q:"A DIPEPTIDE consists of:",opts:["One amino acid","Two amino acids","Three amino acids","Many amino acids"],c:1,exp:"Dipeptide = 2 amino acids. Tripeptide = 3. Oligopeptide = 2–10. Polypeptide = >10."},
+{n:100,cat:'s5',q:"The PRIMARY structure of a protein is:",opts:["3D folding","Multiple protein chains","Local helix/sheet folding","Linear sequence of amino acids linked by peptide bonds"],c:3,exp:"Primary structure = specific linear sequence of amino acids → determines all higher structures."},
+{n:101,cat:'s5',q:"The secondary structure of proteins is stabilized by:",opts:["Peptide bonds","Glycosidic bonds","Hydrogen bonds","Ionic bonds"],c:2,exp:"Secondary structure (α-helix, β-sheet) = stabilized by hydrogen bonds between C=O and N–H."},
+{n:102,cat:'s5',q:"The α-helix structure is commonly found in:",opts:["Silk","Starch","DNA","Collagen"],c:3,exp:"α-helix = found in collagen and hemoglobin. β-sheet = found in silk protein."},
+{n:103,cat:'s5',q:"The TERTIARY structure of a protein refers to:",opts:["Amino acid sequence","Local folding (helix/sheet)","Overall 3D shape of the whole protein","Multiple protein chains"],c:2,exp:"Tertiary = overall 3D shape formed by R group interactions: H-bonds, ionic, hydrophobic, disulfide."},
+{n:104,cat:'s5',q:"Disulfide bonds in proteins form between:",opts:["Oxygen atoms","Nitrogen atoms","Sulfur atoms (–S–S–)","Carbon atoms"],c:2,exp:"Disulfide bond (–S–S–) = strong covalent bond between two cysteine residues."},
+{n:105,cat:'s5',q:"The QUATERNARY structure of proteins involves:",opts:["One polypeptide chain","Two or more polypeptide chains","Amino acid sequence only","Local folding"],c:1,exp:"Quaternary = two or more polypeptide subunits. Not all proteins have this level. Example: Hemoglobin."},
+{n:106,cat:'s5',q:"Hemoglobin consists of how many subunits?",opts:["1","2","3","4"],c:3,exp:"Hemoglobin = 4 polypeptide subunits (quaternary structure). Carries oxygen in blood."},
+{n:107,cat:'s5',q:"DENATURATION of proteins means:",opts:["Formation of peptide bonds","Loss of protein structure (shape)","Increase in protein size","DNA synthesis"],c:1,exp:"Denaturation = loss of protein shape/structure without breaking peptide bonds → loss of function."},
+{n:108,cat:'s5',q:"During denaturation, which structure remains INTACT?",opts:["Secondary","Tertiary","Quaternary","Primary"],c:3,exp:"Primary structure (peptide bonds) is NOT broken during denaturation. Only higher structures unfold."},
+{n:109,cat:'s5',q:"Which of the following causes protein denaturation?",opts:["Cold only","Vitamins","Oxygen only","Heat"],c:3,exp:"Denaturation causes: heat, pH changes, chemicals (alcohol, heavy metals)."},
+{n:110,cat:'s5',q:"A boiled egg is an example of:",opts:["Reversible denaturation","No denaturation","Protein synthesis","Irreversible denaturation"],c:3,exp:"Boiled egg = irreversible denaturation. Some denaturation (like by mild heat) can be reversible."},
+{n:111,cat:'s5',q:"Conjugated proteins contain:",opts:["Amino acids only","Non-protein part only","Protein + non-protein part","Lipids only"],c:2,exp:"Conjugated proteins = amino acids (protein) + non-protein part (prosthetic group). Ex: Glycoproteins, Hemoproteins."},
+{n:112,cat:'s5',q:"Complete proteins are proteins that:",opts:["Lack essential amino acids","Contain all essential amino acids","Have no amino acids","Are indigestible"],c:1,exp:"Complete proteins = contain ALL 9 essential amino acids and support growth. Example: meat, eggs."},
+{n:113,cat:'s5',q:"Sickle cell anemia is caused by:",opts:["Lipid deficiency","Lack of vitamins","Carbohydrate excess","Change in protein (hemoglobin) amino acid sequence"],c:3,exp:"Sickle cell anemia = mutation changes one amino acid in hemoglobin → misshapen red blood cells."},
+{n:114,cat:'s5',q:"The three-letter code for Glycine is:",opts:["Glu","Gly","Gln","Gal"],c:1,exp:"Glycine = Gly (G). Glutamic acid = Glu. Glutamine = Gln."},
+{n:115,cat:'s5',q:"The three-letter code for Tryptophan is:",opts:["Thr","Tyr","Trp","Thr"],c:2,exp:"Tryptophan = Trp (W). Tyrosine = Tyr. Threonine = Thr."},
+];
+
+// Count and display
+let curCat='all',questions=[],answered=0,score=0,wrong=0,totalQ=0;
+
+function countCat(c){return c==='all'?ALL.length:ALL.filter(q=>q.cat===c).length;}
+document.getElementById('qCount').textContent=countCat('all');
+
+function selCat(cat,btn){
+  curCat=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('qCount').textContent=countCat(cat);
+}
+
+// Particles
+(function(){
+  const p=document.getElementById('parts');
+  for(let i=0;i<20;i++){
+    const d=document.createElement('div');
+    d.className='particle';
+    d.style.left=Math.random()*100+'%';
+    d.style.bottom='-10px';
+    d.style.animationDuration=(6+Math.random()*14)+'s';
+    d.style.animationDelay=Math.random()*10+'s';
+    d.style.width=d.style.height=(2+Math.random()*3)+'px';
+    d.style.opacity=Math.random()*.7;
+    p.appendChild(d);
+  }
+})();
+
+function startQuiz(){
+  questions=curCat==='all'?[...ALL]:ALL.filter(q=>q.cat===curCat);
+  answered=0;score=0;wrong=0;totalQ=questions.length;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('quizWrapper').style.display='block';
+  document.getElementById('stickyBar').style.display='block';
+  renderCards();
+}
+
+function mkHdr(txt){
+  const d=document.createElement('div');d.className='sec-hdr';
+  d.innerHTML='<div class="line"></div><div class="lbl">'+txt+'</div><div class="line r"></div>';
+  return d;
+}
+
+function renderCards(){
+  const c=document.getElementById('cardsContainer');c.innerHTML='';
+  const cats=curCat==='all'?ORDER:[curCat];
+  answered=0;score=0;wrong=0;
+  cats.forEach(cat=>{
+    const cqs=questions.filter(q=>q.cat===cat);
+    if(!cqs.length)return;
+    c.appendChild(mkHdr(CATS[cat]));
+    cqs.forEach(q=>{
+      const gi=questions.indexOf(q);
+      const card=document.createElement('div');
+      card.className='q-card';card.id='card-'+gi;
+      card.style.animationDelay=Math.min(gi*.015,.6)+'s';
+      const oh=q.opts.map((o,li)=>'<button class="opt" data-orig="'+li+'" data-letter="'+L[li]+'" onclick="checkMCQ('+gi+','+li+','+q.c+')">'+o+'</button>').join('');
+      card.innerHTML=
+        '<div class="q-header"><div class="q-num">Q'+q.n+'</div><div class="cat-tag">'+CATS[q.cat]+'</div></div>'+
+        '<div class="q-text">'+q.q+'</div>'+
+        '<div class="opts" id="opts-'+gi+'">'+oh+'</div>'+
+        '<div class="q-feedback" id="fb-'+gi+'"></div>';
+      c.appendChild(card);
+    });
+  });
+  updateSticky();
+  document.getElementById('submitBtn').disabled=true;
+}
+
+function checkMCQ(qi,chosen,correct){
+  const od=document.getElementById('opts-'+qi);
+  if(od.querySelector('.correct,.wrong'))return;
+  const ok=chosen===correct;
+  Array.from(od.querySelectorAll('.opt')).forEach(b=>{
+    b.disabled=true;
+    if(+b.dataset.orig===correct)b.classList.add('correct');
+    else if(+b.dataset.orig===chosen&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb-'+qi);
+  fb.style.display='block';fb.className='q-feedback '+(ok?'correct':'wrong');
+  fb.textContent=(ok?'✅ Correct! ':'❌ Wrong. ')+questions[qi].exp;
+  document.getElementById('card-'+qi).classList.add(ok?'answered-correct':'answered-wrong');
+  if(ok)score++;else wrong++;
+  answered++;updateSticky();
+  if(answered===totalQ){
+    document.getElementById('submitBtn').disabled=false;
+    setTimeout(()=>document.getElementById('submitBtn').scrollIntoView({behavior:'smooth',block:'center'}),400);
+  }
+}
+
+function updateSticky(){
+  const pct=answered>0?Math.round(score/answered*100):0;
+  document.getElementById('sNum').textContent=answered+'/'+totalQ+' أجبت';
+  document.getElementById('sC').textContent='✅ '+score;
+  document.getElementById('sW').textContent='❌ '+wrong;
+  document.getElementById('sP').textContent='📊 '+pct+'%';
+  document.getElementById('sFill').style.width=(totalQ>0?Math.round(answered/totalQ*100):0)+'%';
+}
+
+function showResults(){
+  const t=totalQ,pct=Math.round(score/t*100);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rTotal').textContent=t;
+  document.getElementById('rC').textContent=score;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=pct+'%';
+  setTimeout(()=>{document.getElementById('ringFg').style.strokeDashoffset=452-(452*pct/100);},150);
+  document.getElementById('rMsg').textContent=
+    pct>=90?'🌟 Excellent! أنت متقن!':
+    pct>=75?'👏 Very Good! مجهود رائع!':
+    pct>=60?'👍 Good! راجع الغلط!':
+    '📚 تحتاج مراجعة — إنت قادر!';
+  const rev=document.getElementById('reviewDiv');
+  rev.innerHTML='<h3>📋 مراجعة الإجابات الغلط</h3>';
+  let hw=false;
+  questions.forEach((q,i)=>{
+    const card=document.getElementById('card-'+i);
+    if(card&&card.classList.contains('answered-wrong')){
+      hw=true;
+      rev.innerHTML+='<div class="rev-item wrong"><div class="rt">❌ Q'+q.n+': '+q.q+'</div>'+
+        '<div>✅ الإجابة الصحيحة: <strong>'+q.opts[q.c]+'</strong></div>'+
+        '<div class="rexp">'+q.exp+'</div></div>';
+    }
+  });
+  if(!hw)rev.innerHTML='<p style="color:var(--green);text-align:center;padding:28px;font-size:1.1em;">🎉 كل إجاباتك صح! ممتاز جداً!</p>';
+  document.getElementById('resultsBox').style.display='block';
+  document.getElementById('resultsBox').scrollIntoView({behavior:'smooth'});
+}
+
+function goHome(){
+  document.getElementById('quizWrapper').style.display='none';
+  document.getElementById('stickyBar').style.display='none';
+  document.getElementById('startScreen').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
